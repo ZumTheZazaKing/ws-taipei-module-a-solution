@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tunnel Animation</title>
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+        body{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: black;
+            position: relative;
+        }
+        .ring{
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            border: 7px solid white;
+            position: absolute;
+            transform: scale(0);
+            animation: grow 5s linear infinite;
+        }
+        .ring:nth-child(1){
+            width: 700px;
+            height: 700px;
+        }
+        .ring:nth-child(2){
+            width: 600px;
+            height: 600px;
+            animation-delay: .1s;
+        }
+        .ring:nth-child(3){
+            width: 500px;
+            height: 500px;
+            animation-delay: .15s;
+        }
+        .ring:nth-child(4){
+            width: 400px;
+            height: 400px;
+            animation-delay: .2s;
+        }
+        .ring:nth-child(5){
+            width: 300px;
+            height: 300px;
+            animation-delay: .25s;
+        }
+
+        @keyframes grow{
+            0%{transform: scale(0); opacity: 0;}
+            25%{transform: scale(.5); opacity: 1;}
+            50%{transform: scale(1); opacity: 0;}
+            100%{transform: scale(1);opacity: 0;}
+        }
+    </style>
+</head>
+<body>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+</body>
+</html>

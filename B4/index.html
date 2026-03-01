@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightning Effect</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        /* The canvas where we'll draw the lightning */
+        #lightningCanvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* A fullscreen div used for the white flash effect */
+        #flashOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            opacity: 0;
+            pointer-events: none; /* Lets clicks pass through */
+            z-index: 100;
+        }
+
+        /* CSS animation for the flash */
+        @keyframes screenFlash {
+            0% { opacity: 0.7; }
+            100% { opacity: 0; }
+        }
+
+        /* Class to trigger the animation */
+        .flash {
+            animation: screenFlash 0.15s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="lightningCanvas"></canvas>
+    <div id="flashOverlay"></div>
+
+    <script>
+        const canvas = document.getElementById('lightningCanvas');
+        const ctx = canvas.getContext('2d');
+        const flashOverlay = document.getElementById('flashOverlay');
+
+        // Set canvas to fill the screen
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Resize canvas if window is resized
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        /**
+         * Draws a single lightning bolt
+         * @param {number} startX - The starting X coordinate.
+         * @param {number} startY - The starting Y coordinate.
+         */
+        function drawBolt(startX, startY) {
+            let x = startX;
+            let y = startY;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+
+            // Loop until the bolt reaches the bottom of the screen
+            while (y < canvas.height) {
+                // Calculate next segment
+                let nextX = x + (Math.random() * 30 - 15); // Jiggle left/right
+                let nextY = y + (Math.random() * 20 + 10); // Move down
+
+                ctx.lineTo(nextX, nextY);
+                
+                x = nextX;
+                y = nextY;
+            }
+
+            // Style the lightning
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = Math.random() * 2 + 1; // Random thickness
+            
+            // Add the glow effect
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 25;
+            
+            ctx.stroke();
+        }
+
+        /**
+         * Triggers the strike effect on click
+         * @param {MouseEvent} e - The click event.
+         */
+        function strike(e) {
+            // 1. Clear any previous lightning
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Trigger the screen flash
+            // We remove/add the class to allow the animation to re-trigger
+            flashOverlay.classList.remove('flash');
+            void flashOverlay.offsetWidth; // Magic property read to force browser reflow
+            flashOverlay.classList.add('flash');
+            
+            // 3. Draw multiple bolts
+            let clickX = e.clientX;
+            let boltCount = Math.floor(Math.random() * 4) + 2; // 2 to 4 bolts
+
+            for (let i = 0; i < boltCount; i++) {
+                // Start each bolt at a slightly different X pos near the click
+                let startX = clickX + (Math.random() * 60 - 30);
+                drawBolt(startX, 0);
+            }
+
+            // 4. Set a timer to clear the canvas, making the strike brief
+            setTimeout(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }, 200); // Lightning lasts for 200ms
+        }
+
+        window.addEventListener('click', strike);
+
+    </script>
+</body>
+</html>

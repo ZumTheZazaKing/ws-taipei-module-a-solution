@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tooltip Chain</title>
+  <style>
+    html,body{
+        overflow: hidden;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      font-family: Arial, sans-serif;
+    }
+
+    .trigger {
+      position: relative;
+      display: inline-block;
+      padding: 10px 20px;
+      background: #444;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Base tooltip style */
+    .tooltip {
+      position: absolute;
+      background: #222;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .tooltip::after {
+      content: "";
+      position: absolute;
+      border: 6px solid transparent;
+    }
+
+    /* Tooltip 1 */
+    .tooltip1 {
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .tooltip1::after {
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-top-color: #222;
+    }
+
+    /* Tooltip 2 */
+    .tooltip2 {
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      margin-left: 15px;
+    }
+
+    .tooltip2::after {
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-right-color: #222;
+    }
+
+    /* Tooltip 3 */
+    .tooltip3 {
+      top: 50%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 15px;
+    }
+
+    .tooltip3::after {
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-bottom-color: #222;
+    }
+
+    /* Hover states */
+    .trigger:hover .tooltip1 {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tooltip1:hover .tooltip2 {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tooltip2:hover .tooltip3 {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="trigger">
+    Hover me
+    <div class="tooltip tooltip1">
+      First tooltip
+      <div class="tooltip tooltip2">
+        Second tooltip
+        <div class="tooltip tooltip3">
+          Third tooltip
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

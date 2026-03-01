@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Spiral Tunnel</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+    }
+
+    #tunnel {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform-style: preserve-3d;
+        transform: translate(-50%, -50%);
+    }
+
+    .ring {
+        position: absolute;
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        transform-style: preserve-3d;
+    }
+</style>
+</head>
+<body>
+<div id="tunnel"></div>
+
+<script>
+const tunnel = document.getElementById("tunnel");
+const RING_COUNT = 30;
+const rings = [];
+let time = 0;
+
+// Create rings
+for (let i = 0; i < RING_COUNT; i++) {
+    const r = document.createElement("div");
+    r.className = "ring";
+    tunnel.appendChild(r);
+    rings.push(r);
+}
+
+function animate() {
+    time += 0.02;
+
+    rings.forEach((ring, i) => {
+        // depth scroll
+        let z = (i * -200) + (time * 800 % 200);
+        
+        // size increases with depth
+        let scale = 1 + (i * 0.12);
+
+        // rotation spiraling
+        let rotate = time * 50 + i * 5;
+
+        // NEW X + Y movement following a circular path
+        let xMove = Math.sin(time + i * 0.2) * 150;
+        let yMove = Math.cos(time + i * 0.2) * 150;
+
+        // in–out breathing effect
+        let pulse = 1 + Math.sin(time * 3 + i * 0.3) * 0.15;
+
+        let size = 200 * scale * pulse;
+        ring.style.width = size + "px";
+        ring.style.height = size + "px";
+        ring.style.marginLeft = -(size / 2) + "px";
+        ring.style.marginTop = -(size / 2) + "px";
+
+        ring.style.transform = `
+            translate3d(${xMove}px, ${yMove}px, ${z}px)
+            rotateZ(${rotate}deg)
+        `;
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>

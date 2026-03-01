@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawing Tool</title>
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body{
+            background-color: #eee;
+            padding: 20px;
+        }
+        canvas{
+            border: 1px solid black;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+        }
+        main{
+            width: fit-content;
+            position: relative;
+        }
+        .resize-handler{
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: gray;
+            width: 10px;
+            height: 10px;
+            cursor: nwse-resize;
+            transform: translate(75%,50%);
+        }
+        .colors{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .color{
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+        .color[data-color=black]{
+            background-color: black;
+        }
+        .color[data-color=red]{
+            background-color: red;
+        }
+        .color[data-color=yellow]{
+            background-color: yellow;
+        }
+        .color[data-color=green]{
+            background-color: rgb(9, 237, 39);
+        }
+        .color[data-color=blue]{
+            background-color: blue;
+        }
+        button{
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <section class="colors">
+        <div class="color" data-color="black"></div>
+        <div class="color" data-color="red"></div>
+        <div class="color" data-color="yellow"></div>
+        <div class="color" data-color="green"></div>
+        <div class="color" data-color="blue"></div>
+    </section>
+    <main>
+        <canvas></canvas>
+        <div class="resize-handler"></div>
+    </main>
+    <section class="save-btns">
+        <button class="save-jpg">Save to jpg</button>
+        <button class="save-png">Save to png</button>
+    </section>
+
+    <script defer>
+        const canvas = document.querySelector('canvas')
+        const ctx = canvas.getContext('2d')
+        const main = document.querySelector('main')
+        const resizeHandler = document.querySelector('.resize-handler')
+        const colors = document.querySelectorAll('.color')
+        const saveJpgBtn = document.querySelector('.save-jpg')
+        const savePngBtn = document.querySelector('.save-png')
+
+        let defaultSize = 300
+
+        canvas.width = defaultSize
+        canvas.height = defaultSize
+
+        let isDrawing = false
+        let isResizing = false
+
+        const resetValues = () => {
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0,0,canvas.width,canvas.height)
+            ctx.strokeStyle = 'black'
+            ctx.lineWidth = 3
+            ctx.lineCap = 'round'
+        }
+        resetValues()
+
+        const startDraw = ({offsetX, offsetY}) => {
+            if(isDrawing)return
+            isDrawing = true
+            ctx.beginPath()
+            ctx.lineTo(offsetX,offsetY)
+        }
+
+        const draw = ({offsetX, offsetY}) => {
+            if(!isDrawing)return
+            ctx.lineTo(offsetX,offsetY)
+            ctx.stroke()
+        }
+
+        const finishDraw = () => {
+            if(!isDrawing)return
+            isDrawing = false
+            ctx.closePath()
+        }
+
+        const startResize = (e) => {
+            e.preventDefault()
+            if(isResizing)return
+            isResizing = true
+        }
+        const resize = ({clientX, clientY}) => {
+            if(!isResizing)return
+            const rect = main.getBoundingClientRect()
+            let x = clientX - rect.left
+            let y = clientY - rect.top
+
+            canvas.width = x
+            canvas.height = y
+
+            resetValues()
+        }
+        const stopResize = (e) => {
+            e.preventDefault()
+            if(!isResizing)return
+            isResizing = false
+        }
+
+        const chooseColor = e => {
+            let color = e.target.getAttribute('data-color')
+            ctx.strokeStyle = color
+        }
+
+        const saveImage = (e) => {
+            let url = canvas.toDataURL()
+            let link = document.createElement('a')
+            link.href = url
+            if(e.target.classList.contains('save-jpg')){
+                link.download = 'image.jpg'
+            }else{
+                link.download = 'image.png'
+            }
+            link.click()
+        }
+
+        canvas.addEventListener('mousedown',startDraw)
+        canvas.addEventListener('mousemove', draw)
+        canvas.addEventListener('mouseup', finishDraw)
+
+        resizeHandler.addEventListener('mousedown', startResize)
+        document.addEventListener('mousemove',resize)
+        resizeHandler.addEventListener('mouseup', stopResize)
+
+        colors.forEach(c => c.addEventListener('click',chooseColor))
+
+        saveJpgBtn.addEventListener('click',saveImage)
+        savePngBtn.addEventListener('click',saveImage)
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Symbol Password Mask</title>
+<style>
+  input { 
+    padding: 8px; 
+    font-size: 16px; 
+    width: 250px; 
+  }
+  button { 
+    margin-left: 8px; 
+    padding: 6px 12px; 
+  }
+</style>
+</head>
+<body>
+<input id="pwd" type="text" autocomplete="off">
+<button class="toggle-btn" onclick="togglePwd()">Show</button>
+
+<script>
+const input = document.getElementById('pwd');
+const toggleBtn = document.querySelector('.toggle-btn');
+let realValue = "", showing = false;
+const symbols = "!@#$%^&*()_+=-{}[];:<>,.?/|~";
+
+// handle key input
+input.addEventListener("beforeinput", e => {
+  if(e.inputType === "insertText") {
+    const pos = input.selectionStart;
+    realValue = realValue.slice(0,pos) + e.data + realValue.slice(pos);
+    input.value = input.value.slice(0,pos) + randSymbol() + input.value.slice(pos);
+    input.setSelectionRange(pos+1,pos+1);
+    e.preventDefault();
+  }
+  else if(e.inputType === "deleteContentBackward") {
+    const pos = input.selectionStart;
+    if(pos>0) {
+      realValue = realValue.slice(0,pos-1) + realValue.slice(pos);
+      input.value = input.value.slice(0,pos-1) + input.value.slice(pos);
+      input.setSelectionRange(pos-1,pos-1);
+    }
+    e.preventDefault();
+  }
+});
+
+function randSymbol() {
+  return symbols[Math.floor(Math.random()*symbols.length)];
+}
+function togglePwd() {
+  showing = !showing;
+  toggleBtn.innerHTML = showing ? 'Hide' : 'Show'
+  input.value = showing ? realValue : realValue.split("").map(()=>randSymbol()).join("");
+}
+</script>
+</body>
+</html>

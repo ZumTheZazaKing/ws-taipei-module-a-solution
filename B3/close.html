@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Infinite Loop Tunnel</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tunnel-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            perspective: 800px;
+            transform-style: preserve-3d;
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            margin-top: -100px;
+            margin-left: -100px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6), 
+                        inset 0 0 10px rgba(255, 255, 255, 0.2);
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body>
+    <div class="tunnel-container" id="tunnel"></div>
+
+    <script>
+        const tunnelContainer = document.getElementById('tunnel');
+        const numRings = 30;
+        const speed = 4;
+        const depth = 4000;
+        const rings = [];
+
+        for (let i = 0; i < numRings; i++) {
+            const ring = document.createElement('div');
+            ring.classList.add('ring');
+            tunnelContainer.appendChild(ring);
+            
+            rings.push({
+                element: ring,
+                z: (depth / numRings) * i * -1
+            });
+        }
+
+        function animate() {
+            const time = Date.now() * 0.001;
+
+            rings.forEach((ringItem) => {
+                ringItem.z += speed;
+
+                if (ringItem.z > 600) {
+                    ringItem.z -= depth;
+                }
+
+                const opacityCheck = Math.map(ringItem.z, -depth, 600, 0, 1);
+                let opacity = opacityCheck < 0 ? 0 : opacityCheck;
+                
+                if(ringItem.z > 200) opacity = 1 - ((ringItem.z - 200) / 400);
+
+                // --- LOGIC CHANGES ---
+
+                // 1. Curve Angle
+                const curveAngle = (time * 0.5) + (ringItem.z * 0.002);
+
+                // 2. REDUCED X OFFSET
+                // Changed from 350 to 100. This limits how "far out" it goes sideways.
+                const xOffset = Math.sin(curveAngle) * 100;
+
+                // 3. Y stays 0 (flat)
+                const yOffset = 0;
+
+                // 4. Rotation
+                // We still rotate the ring to follow the curve naturally
+                const rotationY = Math.sin(curveAngle) * 30; // Mapped rotation to look natural
+
+                ringItem.element.style.opacity = opacity;
+                
+                ringItem.element.style.transform = `
+                    translate3d(${xOffset}px, ${yOffset}px, ${ringItem.z}px)
+                    rotateY(${rotationY}deg)
+                `;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        Math.map = function(value, in_min, in_max, out_min, out_max) {
+            return (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+        }
+
+        animate();
+    </script>
+</body>
+</html>

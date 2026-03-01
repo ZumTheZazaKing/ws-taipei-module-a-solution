@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Infinite Tunnel</title>
+    <style>
+        body {
+            background-color: black;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .scene {
+            width: 0;
+            height: 0;
+            perspective: 1200px;
+        }
+
+        .assembly {
+            position: relative;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            animation: spinScene 12s linear infinite;
+        }
+
+        .arm {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+        }
+
+        .bracelet {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.6), 
+                        inset 0 0 5px rgba(255, 255, 255, 0.1);
+            box-sizing: border-box;
+            backface-visibility: visible;
+            left: 0;
+            transform-origin: left center;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes spinScene {
+            0% { transform: rotateY(0deg) rotateX(0deg); }
+            100% { transform: rotateY(360deg) rotateX(0deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(0.95);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+                box-shadow: 0 0 15px rgba(255, 255, 255, 0.9), 
+                            inset 0 0 10px rgba(255, 255, 255, 0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div class="assembly" id="assembly"></div>
+    </div>
+
+    <script>
+        const assembly = document.getElementById('assembly');
+        
+        const startDiameter = 300; 
+        const numberOfBracelets = 26; 
+        const degreesPerStep = 360 / numberOfBracelets;
+        const shrinkPerStep = 0.03; 
+        
+        for (let i = 0; i < numberOfBracelets; i++) {
+            
+            const percentageOff = i * shrinkPerStep;
+            const currentDiameter = startDiameter - (startDiameter * percentageOff);
+
+            const arm = document.createElement('div');
+            arm.classList.add('arm');
+
+            const ring = document.createElement('div');
+            ring.classList.add('bracelet');
+
+            ring.style.width = `${currentDiameter}px`;
+            ring.style.height = `${currentDiameter}px`;
+            ring.style.top = `-${currentDiameter / 2}px`;
+
+            ring.style.animationDelay = `${i * 0.05}s`;
+
+            const angle = -(i * degreesPerStep);
+            arm.style.transform = `rotateY(${angle}deg)`;
+
+            arm.appendChild(ring);
+            assembly.appendChild(arm);
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symbol Password Mask</title>
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+        body{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f1f1f1;
+        }
+        main{
+            /* padding: 10px; */
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border: 1px solid gray;
+            border-radius: 5px;
+            gap: 10px;
+            padding: 5px;
+        }
+        button{
+            padding: 5px 10px;
+            background-color: #016FFF;
+            color: white;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            width: 55px;
+            text-align: center;
+        }
+        input{
+            padding: 5px;
+            font-size: 18px;
+            border: none;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    
+    <main>
+        <input type="text" id="input" placeholder="Enter password">
+        <div class="btn">
+            <button>Show</button>
+        </div>
+    </main>
+    <script>
+
+        let realValue = ''
+        let symValue = ''
+        let hiding = true;
+        let symbols = "!@#$%^&*()-_=+{}[];:'\"|\\<>,./?"
+
+        const input = document.querySelector('#input')
+        const btn = document.querySelector('button')
+
+        input.addEventListener('beforeinput', e => {
+            if(e.inputType == "insertText"){
+                const pos = input.selectionStart;
+                realValue = realValue.slice(0,pos) + e.data + realValue.slice(pos)
+                symValue = symValue.slice(0,pos) + randSymbol() + symValue.slice(pos)
+
+                if(hiding)input.value = symValue
+                else input.value = realValue
+
+                input.setSelectionRange(pos+1,pos+1)
+                e.preventDefault()
+
+            }else if(e.inputType == 'deleteContentBackward'){
+                const pos = input.selectionStart
+                if(pos > 0){
+                    realValue = realValue.slice(0,pos-1) + realValue.slice(pos)
+                    symValue = symValue.slice(0,pos-1) + symValue.slice(pos)
+
+                    if(hiding)input.value = symValue
+                    else input.value = realValue
+
+                    input.setSelectionRange(pos-1,pos-1)
+                }
+                e.preventDefault()
+            }
+        })
+
+        const randSymbol = () => {
+            return symbols[Math.floor(Math.random()*symbols.length)]
+        }
+
+        const toggle = () => {
+            if(hiding){
+                hiding = false
+                input.value = realValue
+                btn.innerHTML = 'Hide'
+            }else{
+                hiding = true
+                input.value = symValue
+                btn.innerHTML = 'Show'
+            }
+        }
+        btn.addEventListener('click',toggle)
+
+    </script>
+</body>
+</html>

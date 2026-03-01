@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Sky White Sun</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #000095; 
+        }
+
+        /* This container holds everything together */
+        .emblem-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The white circle in the center */
+        .center-circle {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            background-color: white;
+            border-radius: 50%;
+            z-index: 2; /* Ensures circle sits on top if rays overlap */
+        }
+
+        /* The triangular rays */
+        .ray {
+            position: absolute;
+            width: 0;
+            height: 0;
+            /* Creates the triangle shape */
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-bottom: 50px solid white;
+            
+            /* Positioning logic */
+            top: 50%;
+            left: 50%;
+            /* This offset centers the triangle pivot point */
+            margin-left: -12px; 
+            margin-top: -50px; 
+            
+            /* The pivot point is the 'bottom' of the invisible box, 
+               which is actually the wide base of the triangle 
+            */
+            transform-origin: center bottom; 
+        }
+
+        /* Rotation Logic:
+           1. Rotate the ray to the correct angle.
+           2. translateY(-62px): Push the ray 'up' (outwards) by 62px.
+              Since we are rotating first, 'up' becomes 'out' in every direction.
+              Increasing this number creates the blue gap.
+        */
+        .ray:nth-child(1)  { transform: rotate(0deg)   translateY(-62px); }
+        .ray:nth-child(2)  { transform: rotate(30deg)  translateY(-62px); }
+        .ray:nth-child(3)  { transform: rotate(60deg)  translateY(-62px); }
+        .ray:nth-child(4)  { transform: rotate(90deg)  translateY(-62px); }
+        .ray:nth-child(5)  { transform: rotate(120deg) translateY(-62px); }
+        .ray:nth-child(6)  { transform: rotate(150deg) translateY(-62px); }
+        .ray:nth-child(7)  { transform: rotate(180deg) translateY(-62px); }
+        .ray:nth-child(8)  { transform: rotate(210deg) translateY(-62px); }
+        .ray:nth-child(9)  { transform: rotate(240deg) translateY(-62px); }
+        .ray:nth-child(10) { transform: rotate(270deg) translateY(-62px); }
+        .ray:nth-child(11) { transform: rotate(300deg) translateY(-62px); }
+        .ray:nth-child(12) { transform: rotate(330deg) translateY(-62px); }
+
+    </style>
+</head>
+<body>
+    <div class="emblem-container">
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        <div class="ray"></div>
+        
+        <div class="center-circle"></div>
+    </div>
+</body>
+</html>
